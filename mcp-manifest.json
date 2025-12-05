@@ -1,0 +1,193 @@
+{
+  "name": "darkwave-intelligence",
+  "version": "0.1.0",
+  "description": "Dark Web Intelligence Fabric - AI-powered exposure detection and correlation platform for threat intelligence",
+  "author": "DarkWave Intelligence",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-org/darkwave-intelligence"
+  },
+  "keywords": [
+    "darkweb",
+    "intelligence",
+    "cybersecurity",
+    "threat-intel",
+    "exposure-detection",
+    "indicators",
+    "risk-scoring"
+  ],
+  "capabilities": {
+    "tools": {
+      "intel.searchIndicators": {
+        "description": "Search for exposed indicators (emails, domains, IPs) and their sightings across dark web sources",
+        "parameters": {
+          "domains": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "List of domains to search for"
+          },
+          "emails": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "List of email addresses to search for"
+          },
+          "ips": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "List of IP addresses to search for"
+          },
+          "orgName": {
+            "type": "string",
+            "description": "Organization name to filter by"
+          },
+          "timeRange": {
+            "type": "object",
+            "properties": {
+              "start": { "type": "string", "format": "date-time" },
+              "end": { "type": "string", "format": "date-time" }
+            }
+          }
+        }
+      },
+      "intel.riskScore": {
+        "description": "Get exposure risk score for an organization based on dark web intelligence",
+        "parameters": {
+          "orgName": {
+            "type": "string",
+            "description": "Organization name"
+          },
+          "orgId": {
+            "type": "string",
+            "description": "Organization UUID"
+          }
+        },
+        "required": ["orgName"]
+      },
+      "intel.graphNeighbors": {
+        "description": "Get related nodes in the intelligence graph (organizations, indicators, actors, campaigns)",
+        "parameters": {
+          "nodeType": {
+            "type": "string",
+            "enum": ["organization", "indicator", "actor", "campaign"]
+          },
+          "nodeId": {
+            "type": "string"
+          },
+          "depth": {
+            "type": "number",
+            "default": 1,
+            "minimum": 1,
+            "maximum": 3
+          }
+        },
+        "required": ["nodeType", "nodeId"]
+      },
+      "intel.generateExposureBrief": {
+        "description": "Generate a comprehensive exposure report for an organization",
+        "parameters": {
+          "orgId": {
+            "type": "string"
+          },
+          "timeRange": {
+            "type": "object",
+            "properties": {
+              "start": { "type": "string", "format": "date-time" },
+              "end": { "type": "string", "format": "date-time" }
+            }
+          },
+          "format": {
+            "type": "string",
+            "enum": ["json", "html", "markdown"],
+            "default": "json"
+          }
+        },
+        "required": ["orgId"]
+      }
+    }
+  },
+  "requirements": {
+    "database": {
+      "type": "postgresql",
+      "version": "15+",
+      "required": true
+    },
+    "cache": {
+      "type": "redis",
+      "version": "7+",
+      "required": true
+    },
+    "storage": {
+      "type": "s3-compatible",
+      "required": true
+    }
+  },
+  "configuration": {
+    "environment": {
+      "DB_HOST": {
+        "description": "PostgreSQL host",
+        "default": "postgres",
+        "required": true
+      },
+      "DB_PORT": {
+        "description": "PostgreSQL port",
+        "default": "5432",
+        "required": false
+      },
+      "DB_NAME": {
+        "description": "PostgreSQL database name",
+        "default": "darkwave",
+        "required": true
+      },
+      "DB_USER": {
+        "description": "PostgreSQL user",
+        "default": "postgres",
+        "required": true
+      },
+      "DB_PASSWORD": {
+        "description": "PostgreSQL password",
+        "required": true,
+        "secret": true
+      },
+      "REDIS_HOST": {
+        "description": "Redis host",
+        "default": "redis",
+        "required": true
+      },
+      "REDIS_PORT": {
+        "description": "Redis port",
+        "default": "6379",
+        "required": false
+      },
+      "DATA_LAKE_ENDPOINT": {
+        "description": "S3-compatible storage endpoint",
+        "default": "minio:9000",
+        "required": true
+      },
+      "DATA_LAKE_ACCESS_KEY": {
+        "description": "S3 access key",
+        "required": true,
+        "secret": true
+      },
+      "DATA_LAKE_SECRET_KEY": {
+        "description": "S3 secret key",
+        "required": true,
+        "secret": true
+      },
+      "LOG_LEVEL": {
+        "description": "Logging level",
+        "default": "info",
+        "enum": ["debug", "info", "warn", "error"]
+      }
+    }
+  },
+  "docker": {
+    "image": "darkwave-intelligence-mcp:latest",
+    "dockerfile": "Dockerfile.mcp",
+    "build": {
+      "context": ".",
+      "dockerfile": "Dockerfile.mcp"
+    }
+  }
+}
+
